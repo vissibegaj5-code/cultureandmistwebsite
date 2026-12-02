@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Stripe seller onboarding could not start:', error);
     return Response.json(
-      { error: error instanceof Error ? error.message : 'Stripe onboarding is unavailable.' },
+      { error: 'Stripe onboarding is unavailable.' },
       { status: 502 },
     );
   }
