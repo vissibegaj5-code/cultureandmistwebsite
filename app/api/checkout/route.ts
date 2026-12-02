@@ -115,7 +115,7 @@ export async function POST(request: Request) {
     }
     console.error('Could not start Stripe Checkout:', error);
     return Response.json(
-      { error: error instanceof Error ? error.message : 'Checkout is temporarily unavailable.' },
+      { error: 'Checkout is temporarily unavailable.' },
       { status: 502 },
     );
   }

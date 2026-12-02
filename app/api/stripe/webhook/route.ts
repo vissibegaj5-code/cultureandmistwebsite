@@ -18,7 +18,7 @@ async function settleOrder(orderId: string, sessionId: string) {
   await db.batch([
     db.prepare("UPDATE orders SET status = 'paid', payment_reference = COALESCE(payment_reference, ?) WHERE id = ? AND status = 'pending' AND (payment_reference IS NULL OR payment_reference = ?)")
       .bind(sessionId, orderId, sessionId),
-    db.prepare("UPDATE listings SET status = 'sold' WHERE status = 'reserved' AND id = (SELECT listing_id FROM orders WHERE id = ? AND status = 'paid')")
+    db.prepare("UPDATE listings SET status = 'sold' WHERE changes() = 1 AND status = 'reserved' AND id = (SELECT listing_id FROM orders WHERE id = ? AND status = 'paid')")
       .bind(orderId),
   ]);
 }
@@ -28,7 +28,7 @@ async function releaseOrder(orderId: string, sessionId: string, status: 'expired
   await db.batch([
     db.prepare("UPDATE orders SET status = ?, payment_reference = COALESCE(payment_reference, ?) WHERE id = ? AND status = 'pending' AND (payment_reference IS NULL OR payment_reference = ?)")
       .bind(status, sessionId, orderId, sessionId),
-    db.prepare("UPDATE listings SET status = 'active' WHERE status = 'reserved' AND id = (SELECT listing_id FROM orders WHERE id = ? AND status = ?)")
+    db.prepare("UPDATE listings SET status = 'active' WHERE changes() = 1 AND status = 'reserved' AND id = (SELECT listing_id FROM orders WHERE id = ? AND status = ?)")
       .bind(orderId, status),
   ]);
 }
